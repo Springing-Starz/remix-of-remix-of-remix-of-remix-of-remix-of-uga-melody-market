@@ -30,5 +30,6 @@
 
 # Player refinement
 
-- [ ] Match layered waves to the played portion and move next-song information into the header.
-- [ ] Fit the full player without scrolling and verify phone, landscape and desktop controls.
+- [x] Match layered waves to the played portion and move next-song information into the header.
+- [x] Fit the full player without scrolling and verify phone, landscape and desktop controls.
+- [x] Replace the slow 2.8s wave drift with a rhythmic ~1.1s two-pulse beat; verified in the preview on phone, landscape and desktop.

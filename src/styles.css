@@ -484,11 +484,11 @@ div.artwork { display:flex; align-items:center; justify-content:center; }
 }
 @media(prefers-reduced-motion:no-preference) {
  .now-playing-dialog[data-state=open] { animation:player-reveal .2s ease-out,player-electric-orbit 8s linear infinite; }
- .now-playing-dialog.is-playing .now-playing-wave-track { animation:player-wave-flow 2.8s ease-in-out infinite alternate; }
- .now-playing-dialog.is-playing .now-playing-wave-track:nth-child(2) { animation-duration:3.6s; animation-delay:-1.2s; }
- .now-playing-dialog.is-playing .now-playing-wave-track:nth-child(3) { animation-duration:2.2s; animation-delay:-.7s; }
+ .now-playing-dialog.is-playing .now-playing-wave-track { animation:player-wave-flow 1.1s cubic-bezier(.33,.02,.28,1) infinite; }
+ .now-playing-dialog.is-playing .now-playing-wave-track:nth-child(2) { animation-duration:1.1s; animation-delay:-.37s; }
+ .now-playing-dialog.is-playing .now-playing-wave-track:nth-child(3) { animation-duration:1.1s; animation-delay:-.74s; }
  @keyframes player-electric-orbit { to { --player-orbit:360deg; } }
- @keyframes player-wave-flow { from { transform:scaleY(.55); } to { transform:scaleY(1); } }
+ @keyframes player-wave-flow { 0% { transform:scaleY(.55); } 17% { transform:scaleY(1); } 36% { transform:scaleY(.6); } 55% { transform:scaleY(.9); } 74% { transform:scaleY(.56); } 100% { transform:scaleY(.55); } }
  @keyframes player-reveal { from { opacity:0; transform:translate(-50%,calc(-50% + 20px)); } to { opacity:1; transform:translate(-50%,-50%); } }
 }
 
