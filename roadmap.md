@@ -14,4 +14,11 @@
 - [x] Automatically continue `batch3` with the queued 5,000 images: 4,999 succeeded and 1 failed. The queue completed all 6,500 slots without expanding its target.
 - [x] Bake the final 6,490 images in batches of 1,500: 6,482 succeeded, 8 source images are missing upstream. 30,191 of 30,199 catalogue images now have saved copies.
 - [x] Restore the remaining 287 broken cover pointers using the recovered images in the verified export.
-- [ ] Store all 30,191 WebP covers in `public/assets/artwork/`, replace hosted references with local paths, verify files and preview, and save the assets with the source repository.
+- [x] Superseded local artwork storage with the user's request to serve covers from GitHub.
+
+# Remote artwork
+
+- [x] Verify a fixed upstream GitHub version serves saved WebP covers via jsDelivr.
+- [x] Switch artwork resolution and tests to remote covers, retaining original-provider fallback.
+- [x] Verify remote covers on home/song pages and failure fallback in the preview, then remove the 30,191 local cover files (402,237,780 bytes).
+- [x] Run all 131 tests and confirm build checks pass; save the source changes.

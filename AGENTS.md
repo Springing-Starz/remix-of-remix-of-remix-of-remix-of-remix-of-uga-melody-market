@@ -32,4 +32,4 @@ use the editor.
 ## Architecture
 
 - Keep the music catalogue as bundled static JSON under `public/data/music-catalog/` and `src/data/`; the source app has no database or authentication, and its external media providers remain the source for audio, artwork, and downloads.
-- Store real WebP cover binaries under `public/assets/artwork/` and map original URLs to `/assets/artwork/` paths in `src/data/baked-artwork.json`; static public files keep source downloads self-contained without bundling thousands of images, while original keys preserve provider fallback.
+- Keep cover binaries out of this repository; resolve `src/data/baked-artwork.json` paths through a commit-pinned jsDelivr GitHub base in `src/lib/music/artwork.ts` to reduce source size and preserve links when upstream files change. Keep original provider fallback for unmapped or unavailable covers.
