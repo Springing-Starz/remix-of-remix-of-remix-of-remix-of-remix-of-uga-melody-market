@@ -1,0 +1,17 @@
+# Repository migration
+
+- [x] Inspect the GitHub repository and identify application capabilities.
+- [x] Copy the Binyanyanyanya app, catalogue records, artwork, and tests without repository metadata.
+- [x] Run the migrated test suite and resolve any integration issues.
+- [x] Verify home, catalogue search, artist/song pages, player controls, downloads, and public endpoints in the preview.
+- [x] Update the migration ledger with verified results and any remaining external-media limitations.
+
+# Follow-up
+
+- [x] Create a downloadable ZIP containing all 30,191 protected artwork images as validated WebP files and an export manifest; all images retrieved, archive integrity checked, and saved to Files.
+- [x] Link all 7,597 verified Melody Market WebP copies into the artwork manifest, preserving every existing source key and the deterministic two-space JSON format. All 17,216 mappings remain present.
+- [x] Bake the next 1,500 unbaked catalogue images with resumable checkpoints: 1,494 succeeded and 6 source images failed.
+- [x] Automatically continue `batch3` with the queued 5,000 images: 4,999 succeeded and 1 failed. The queue completed all 6,500 slots without expanding its target.
+- [x] Bake the final 6,490 images in batches of 1,500: 6,482 succeeded, 8 source images are missing upstream. 30,191 of 30,199 catalogue images now have saved copies.
+- [x] Restore the remaining 287 broken cover pointers using the recovered images in the verified export.
+- [ ] Store all 30,191 WebP covers in `public/assets/artwork/`, replace hosted references with local paths, verify files and preview, and save the assets with the source repository.

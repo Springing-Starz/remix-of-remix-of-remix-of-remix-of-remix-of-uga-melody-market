@@ -1,0 +1,73 @@
+{
+  "source": {
+    "provider": "github",
+    "repository": "https://github.com/Fresh-Teacher/remix-of-uga-melody-market-38",
+    "application": "Binyanyanyanya",
+    "stack": "TanStack Start, React 19, Tailwind CSS 4"
+  },
+  "capabilities": [
+    {
+      "capability": "Application code, 17 content routes, shared player, search, downloads, and bundled assets",
+      "source": "src/ and public/",
+      "outcome": "migrate",
+      "status": "complete",
+      "next_action": "None. Verified in the running preview: home, /search (header submit and direct route), /artists, /artist/$artistId, /song/$artistId/$songId, /top-100, /top10, /about, /genres/kadongo-kamu, and a 404 for an unknown /mix/$mixId."
+    },
+    {
+      "capability": "Bundled music catalogue records and artist data",
+      "source": "public/data/music-catalog/ and src/data/",
+      "outcome": "migrate",
+      "status": "complete",
+      "next_action": "None. Catalogue reads verified in the preview: 20,040 artist records, 4,526 search shards, home and search surfaces all render from the bundled JSON."
+    },
+    {
+      "capability": "Database schema and external database records",
+      "source": "Repository inspection",
+      "outcome": "not_detected",
+      "status": "complete",
+      "next_action": "None; the application reads bundled static JSON rather than an external database."
+    },
+    {
+      "capability": "Authentication, user identities, roles, and private user records",
+      "source": "Repository inspection",
+      "outcome": "not_detected",
+      "status": "complete",
+      "next_action": "None; no account or authorization capability exists in the source."
+    },
+    {
+      "capability": "External audio, artwork, and download providers",
+      "source": "Howwe, Djerycom, and Fresh Teacher media URLs in catalogue data",
+      "outcome": "preserve",
+      "status": "complete",
+      "next_action": "None for audio: playback verified against howwe.ug (readyState 4, no media error) with pause, next, and minimise working. Download controls render on song pages with per-song labels. Artwork is partially degraded; see the bundled artwork entry."
+    },
+    {
+      "capability": "Public robots.txt and sitemap.xml endpoints",
+      "source": "src/routes/robots[.]txt.ts and src/routes/sitemap[.]xml.ts",
+      "outcome": "migrate",
+      "status": "complete",
+      "next_action": "None. Both verified in the preview: /robots.txt returns 200 with the crawler rules, /sitemap.xml returns 200 with a urlset document."
+    },
+    {
+      "capability": "Payments, email, analytics, scheduled jobs, webhooks, and secrets",
+      "source": "Repository inspection",
+      "outcome": "not_detected",
+      "status": "complete",
+      "next_action": "None."
+    },
+    {
+      "capability": "Build, routing, interaction, and representative media verification",
+      "source": "Migrated application",
+      "outcome": "verify",
+      "status": "complete",
+      "next_action": "None. 130 tests across 17 files pass, and the browser pass above covers the routes, player, search, downloads, and public endpoints."
+    },
+    {
+      "capability": "Bundled local artwork library",
+      "source": "src/assets/music-artwork/*.asset.json and src/data/baked-artwork.json",
+      "outcome": "migrate",
+      "status": "incomplete",
+      "next_action": "All 7,597 Melody Market mappings use verified absolute WebP URLs. Resumable queue batch3 then processed 6,500 new images: 1,494/1,500 in batch 1 and 4,999/5,000 in batch 2 succeeded, for 6,493 new protected images and 7 source failures. The manifest now has 23,709 entries; 23,422 of 30,199 catalogue artwork URLs (77.6%) have working protected copies. The remaining 287 broken local pointers and 6,490 unbaked images can be handled in later batches; fallback behavior remains intact."
+    }
+  ]
+}
