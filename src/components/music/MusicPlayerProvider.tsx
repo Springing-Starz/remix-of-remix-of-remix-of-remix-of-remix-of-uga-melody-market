@@ -237,6 +237,7 @@ export function GlobalMusicPlayer() {
  const minimise = () => { setExpanded(false); setQueueOpen(false); setVolumeOpen(false); };
  const pauseLabel = p.isPlaying || p.isLoading ? 'Pause' : 'Play';
  const playIcon = p.isLoading ? <LoaderCircle className="motion-safe:animate-spin" /> : p.isPlaying ? <Pause fill="currentColor" /> : <Play fill="currentColor" />;
+ const progress = `${p.duration > 0 ? Math.min(Math.max(p.time / p.duration, 0), 1) * 100 : 0}%`;
  const status = <>{p.isLoading && <p role="status" className="text-xs text-highlight">{p.time > 0 ? 'Buffering…' : 'Loading…'}</p>}{p.error && <p role="alert" className="text-xs text-destructive">{p.error}</p>}</>;
  const artwork = track.cover ? <img key={track.cover} src={resolveArtwork(track.cover)} alt={`${track.title} cover`} className="now-playing-art" onError={event => { const fallback=artworkFallback(track.cover,event.currentTarget.getAttribute('src')??''); if(fallback) event.currentTarget.src=fallback; else event.currentTarget.hidden=true; }} /> : null;
  return <>
@@ -249,7 +250,7 @@ export function GlobalMusicPlayer() {
     <DialogSurface className={`now-playing-dialog ${p.isPlaying ? 'is-playing' : ''}`} onCloseAutoFocus={event => { event.preventDefault(); expandRef.current?.focus(); }}>
      <header className="now-playing-header">
       <Button variant="ghost" className="player-control now-playing-header-control" aria-label="Minimise player" title="Minimise player" onClick={minimise}><ChevronDown /><span>Minimise</span></Button>
-      <span className="now-playing-eyebrow">NOW PLAYING</span>
+      <section className="now-playing-up-next" aria-label="Next song" aria-live="polite" aria-atomic="true"><span className="now-playing-up-next-label">Next Song</span>{p.nextTrack ? <><p key={`${p.nextTrack.artistId}-${p.nextTrack.id}`} className="now-playing-up-next-title">{p.nextTrack.title}</p><span className="now-playing-up-next-artist">{p.nextTrack.artist}{p.repeat ? ' · Repeat song' : ''}</span></> : <p className="text-muted-foreground">End of queue</p>}</section>
       <Button variant="ghost" className="player-control now-playing-header-control" aria-label="Close player" title="Stop and close player" onClick={p.close}><X /><span>Close</span></Button>
      </header>
      <div className="now-playing-body">
@@ -264,11 +265,11 @@ export function GlobalMusicPlayer() {
       <div className="now-playing-seek">
        <div className="now-playing-timeline">
         <div className="now-playing-wave" aria-hidden="true">
-         <span className="now-playing-wave-track" />
+         <div className="now-playing-wave-played" style={{ width: progress }}><span className="now-playing-wave-track" /><span className="now-playing-wave-track" /><span className="now-playing-wave-track" /></div>
         </div>
         <div className="now-playing-timeline-rail" aria-hidden="true">
          {p.duration > 0 && p.buffered.map(range => <span key={range.start} className="now-playing-buffer" style={{ left: `${range.start / p.duration * 100}%`, width: `${(range.end - range.start) / p.duration * 100}%` }} />)}
-         <span className="now-playing-progress" style={{ width: `${p.duration > 0 ? Math.min(p.time / p.duration, 1) * 100 : 0}%` }} />
+         <span className="now-playing-progress" style={{ width: progress }} />
         </div>
         <input aria-label="Seek" type="range" min="0" max={p.duration} value={Math.min(p.time, p.duration) || 0} step=".1" disabled={!p.duration} onChange={event => p.seek(Number(event.target.value))} />
        </div>
@@ -297,7 +298,6 @@ export function GlobalMusicPlayer() {
        </Select>
        </footer>
       <QueueDialog open={queueOpen} onOpenChange={setQueueOpen} queue={p.queue} currentIndex={p.currentIndex} onPlay={song => p.playTrack(song, p.queue)} onMove={p.moveQueueTrack} />
-      <section className="now-playing-up-next" aria-label="Next song" aria-live="polite" aria-atomic="true"><span className="now-playing-up-next-label">Up Next</span>{p.nextTrack ? <><p key={`${p.nextTrack.artistId}-${p.nextTrack.id}`} className="now-playing-up-next-title">{p.nextTrack.title}</p><span className="now-playing-up-next-artist">{p.nextTrack.artist}{p.repeat ? ' · Repeat song' : ''}</span></> : <p className="text-muted-foreground">End of queue</p>}</section>
       </div>
      </DialogSurface>
    </DialogPortal>

@@ -27,3 +27,8 @@
 
 - [x] Add larger rounded artwork, gradient surfaces, a luminous wave timeline, and a circling electric border without changing content or playback logic.
 - [x] Check desktop and 360px mobile player appearance, seek/pause/minimise/close controls and reduced-motion behavior; all 57 player tests and build checks pass. Short screens scroll to retain all existing content.
+
+# Player refinement
+
+- [ ] Match layered waves to the played portion and move next-song information into the header.
+- [ ] Fit the full player without scrolling and verify phone, landscape and desktop controls.

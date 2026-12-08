@@ -383,11 +383,10 @@ describe('Shared music player', () => {
   expect(result.current.queue).toEqual(tracks);
   expect(result.current.currentIndex).toBe(0);
  });
- it('labels the row below the controls with the next song', async () => {
+ it('shows the actual next song in the player', async () => {
   render(<MusicPlayerProvider><PlayerHarness /></MusicPlayerProvider>);
   await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Start test track' })));
   const row = screen.getByRole('region', { name: 'Next song' });
-  expect(row.textContent).toContain('Up Next');
   expect(row.textContent).toContain('Second');
  });
  it('queue arrow controls reorder the actual next song', async () => {
