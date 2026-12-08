@@ -51,3 +51,12 @@
 - [x] Isolate time, duration and buffered updates from stable player controls; keep timeline subscriptions in seek/status displays.
 - [x] Run regression tests proving playback ticks do not rerender song lists and preserve player behaviour; all 134 tests pass.
 - [x] Verify artwork, fallback and playback controls in the running app and confirm checks pass; phone-sized preview has no page errors.
+
+# Production optimisation
+
+- [x] Shrink the redirect-only pages (discover, top10, kadongo-kamu) to their redirects and remove the five unused captured stylesheets; 12,786 dead lines removed, 134 tests pass, redirects verified in the preview.
+- [ ] Remove the 17 MB of unused scraped images in public/site-assets (held for confirmation).
+- [ ] Load two Montserrat weights instead of five, with preconnect hints and system font fallbacks.
+- [ ] Replace the player's blurred overlay with a solid tint and keep the equalizer bars on the GPU.
+- [ ] Cache the extra catalogue shards and lengthen the search pause before fetching.
+- [ ] Re-check audio caching once the provider grants the headers needed for offline storage.
