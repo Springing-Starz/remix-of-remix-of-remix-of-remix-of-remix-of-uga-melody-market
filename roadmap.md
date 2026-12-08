@@ -55,7 +55,7 @@
 # Production optimisation
 
 - [x] Shrink the redirect-only pages (discover, top10, kadongo-kamu) to their redirects and remove the five unused captured stylesheets; 12,786 dead lines removed, 134 tests pass, redirects verified in the preview.
-- [ ] Remove the 17 MB of unused scraped images in public/site-assets (held for confirmation).
+- [x] Remove the unused scraped images in public/site-assets (18 MB on disk); no runtime references remain.
 - [ ] Load two Montserrat weights instead of five, with preconnect hints and system font fallbacks.
 - [ ] Replace the player's blurred overlay with a solid tint and keep the equalizer bars on the GPU.
 - [ ] Cache the extra catalogue shards and lengthen the search pause before fetching.
