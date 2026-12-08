@@ -1,5 +1,5 @@
 import { sha256 } from '@noble/hashes/sha2.js';
-import { bytesToHex } from '@noble/hashes/utils.js';
+import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js';
 
 // Pin the version containing the covers so removing local files cannot break links.
 const artworkBase = 'https://cdn.jsdelivr.net/gh/Fresh-Teacher/remix-of-uga-melody-market@90c71f5fff7e7ee759cc4c5dc357fadcf88229bf/public';
@@ -24,7 +24,7 @@ export function resolveArtwork(source: string): string {
   if (originalsOnly.has(source) || (!source.startsWith('https://cdn.howwe.ug/') && !source.startsWith('https://www.djerycom.ug/') && source !== radio)) return source;
   const cached = recent.get(source);
   if (cached) return cached;
-  const saved = `${artworkBase}/assets/artwork/${bytesToHex(sha256(source)).slice(0, 24)}.webp`;
+  const saved = `${artworkBase}/assets/artwork/${bytesToHex(sha256(utf8ToBytes(source))).slice(0, 24)}.webp`;
   if (recent.size >= cacheLimit) {
     const oldest = recent.keys().next().value;
     if (oldest !== undefined) recent.delete(oldest);

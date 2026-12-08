@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, renderHook, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MusicPlayerProvider, GlobalMusicPlayer, useMusicPlayer, volumeLevel, type MusicTrack } from '@/components/music/MusicPlayerProvider';
+import { MusicPlayerProvider, GlobalMusicPlayer, useMusicPlayer, useMusicPlayerTimeline, volumeLevel, type MusicTrack } from '@/components/music/MusicPlayerProvider';
 
 vi.mock('@tanstack/react-router', () => ({ Link: ({ children }: { children: React.ReactNode }) => <span>{children}</span> }));
 
@@ -13,7 +13,7 @@ function PlayerHarness() {
  return <><button onClick={() => p.playTrack(first, tracks)}>Start test track</button><GlobalMusicPlayer /></>;
 }
 function setup() {
- const hook = renderHook(() => useMusicPlayer(), { wrapper: MusicPlayerProvider });
+ const hook = renderHook(() => ({ ...useMusicPlayer(), ...useMusicPlayerTimeline() }), { wrapper: MusicPlayerProvider });
  const audio = document.querySelector('audio');
  if (!audio) throw new Error('Audio element missing');
  Object.defineProperty(audio, 'duration', { configurable: true, value: 180 });
@@ -36,6 +36,29 @@ beforeEach(() => {
 afterEach(async () => { await act(async () => {}); cleanup(); vi.restoreAllMocks(); });
 
 describe('Shared music player', () => {
+ it('keeps song-list subscribers and controls stable during time, duration and buffer updates', async () => {
+  const renderControls = vi.fn();
+  let controls: ReturnType<typeof useMusicPlayer> | undefined;
+  function SongListSubscriber() { controls = useMusicPlayer(); renderControls(); return null; }
+  const { result } = renderHook(() => useMusicPlayerTimeline(), { wrapper: ({ children }) => <MusicPlayerProvider><SongListSubscriber />{children}</MusicPlayerProvider> });
+  const audio = document.querySelector('audio');
+  if (!audio || !controls) throw new Error('Player missing');
+  await act(async () => controls?.playTrack(first, tracks));
+  const initial = controls;
+  const renders = renderControls.mock.calls.length;
+  Object.defineProperty(audio, 'duration', { configurable: true, value: 180 });
+  Object.defineProperty(audio, 'buffered', { configurable: true, value: { length: 1, start: () => 0, end: () => 90 } });
+  fireEvent.loadedMetadata(audio);
+  for (let position = 1; position <= 20; position++) { audio.currentTime = position; fireEvent.timeUpdate(audio); }
+  fireEvent.progress(audio);
+  expect(result.current).toEqual({ time: 20, duration: 180, buffered: [{ start: 0, end: 90 }] });
+  expect(renderControls).toHaveBeenCalledTimes(renders);
+  expect(controls).toBe(initial);
+  await act(async () => controls?.next());
+  expect(controls?.currentTrack).toEqual(second);
+  expect(renderControls.mock.calls.length).toBeGreaterThan(renders);
+ });
+
  it('tracks actual downloaded audio ranges without filling unbuffered gaps', async () => {
   const { result, audio } = setup();
   await act(async () => result.current.playTrack(first, tracks));

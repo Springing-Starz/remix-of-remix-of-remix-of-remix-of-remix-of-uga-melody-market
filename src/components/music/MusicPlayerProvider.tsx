@@ -1,4 +1,4 @@
-import { createContext, useContext, useRef, useState, useEffect, useCallback, type ReactNode } from 'react';
+import { createContext, useContext, useRef, useState, useEffect, useCallback, useMemo, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Play, Pause, SkipBack, SkipForward, VolumeX, ListMusic, X, Shuffle, Repeat, Repeat1, ChevronDown, Music2, Gauge } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -14,13 +14,16 @@ import { artworkFallback, resolveArtwork } from '@/lib/music/artwork';
 export type { MusicTrack };
 interface Player {
  queue: MusicTrack[]; currentTrack: MusicTrack | undefined; nextTrack: MusicTrack | undefined; currentIndex: number; isPlaying: boolean; isLoading: boolean;
- time: number; duration: number; buffered: { start: number; end: number }[]; error: string;
+ error: string;
  playTrack: (track: MusicTrack, queue?: MusicTrack[]) => void; addToQueue: (track: MusicTrack) => void;
  toggle: () => void; next: () => void; previous: () => void; seek: (time: number) => void; close: () => void;
  shuffle: boolean; setShuffle: (value: boolean) => void; repeat: boolean; setRepeat: (value: boolean) => void;
  volume: number; setVolume: (value: number) => void;
  playbackRate: number; setPlaybackRate: (value: number) => void;
  moveQueueTrack: (from: number, to: number) => void;
+}
+interface PlayerTimeline {
+ time: number; duration: number; buffered: { start: number; end: number }[];
 }
 // Plan a complete shuffle once, so Up Next and playback always agree.
 function shuffleIndices(length: number, current: number) {
@@ -34,6 +37,13 @@ function shuffleIndices(length: number, current: number) {
  return remaining;
 }
 const Context = createContext<Player | null>(null);
+const TimelineContext = createContext<PlayerTimeline | null>(null);
+/** Subscribe only where playback position or downloaded ranges are displayed. */
+export function useMusicPlayerTimeline() {
+ const timeline = useContext(TimelineContext);
+ if (!timeline) throw new Error('Player timeline is unavailable');
+ return timeline;
+}
 export function useMusicPlayer() {
  const player = useContext(Context);
  if (!player) throw new Error('Player is unavailable');
@@ -48,7 +58,9 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
  const [isLoading, setLoading] = useState(false);
  const [time, setTime] = useState(0);
  const [duration, setDuration] = useState(0);
- const [buffered, setBuffered] = useState<Player['buffered']>([]);
+ const [buffered, setBuffered] = useState<PlayerTimeline['buffered']>([]);
+ const durationRef = useRef(duration);
+ durationRef.current = duration;
  const [error, setError] = useState('');
  const [volume, setVolumeState] = useState(1);
  const [shuffle, setShuffleState] = useState(false);
@@ -99,7 +111,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   setRemaining(shuffleIndices(tracks.length, selected));
   select(tracks, selected);
  }, [select]);
- const advance = (automatic = false) => {
+ const advance = useCallback((automatic = false) => {
   if (!currentTrack || !queue.length) return;
   if (automatic && nextIndex === undefined) {
    wantsPlayback.current = false; ++request.current;
@@ -111,39 +123,40 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   history.current.push(index);
   if (shuffle) setRemaining(cycle.filter(i => i !== selected));
   select(queue, selected);
- };
- const previous = () => {
+ }, [currentTrack, queue, nextIndex, shuffle, index, remaining, select]);
+ const seek = useCallback((value: number) => {
+  const audio = ref.current;
+  const length = durationRef.current;
+  if (!audio || !Number.isFinite(value) || !Number.isFinite(length) || length <= 0) return;
+  const target = Math.max(0, Math.min(value, length));
+  audio.currentTime = target; setTime(target);
+ }, []);
+ const previous = useCallback(() => {
   if (!currentTrack) return;
   if ((ref.current?.currentTime ?? 0) > 3) { seek(0); return; }
   const selected = shuffle ? (history.current.pop() ?? index) : (index - 1 + queue.length) % queue.length;
   if (shuffle && selected !== index) setRemaining(pending => [index, ...pending.filter(i => i !== index && i !== selected)]);
   select(queue, selected);
- };
- const toggle = () => {
+ }, [currentTrack, shuffle, index, queue, select, seek]);
+ const toggle = useCallback(() => {
   const audio = ref.current;
   if (!audio || !currentTrack) return;
   if (wantsPlayback.current || !audio.paused) {
    wantsPlayback.current = false; ++request.current;
    audio.pause(); setPlaying(false); setLoading(false);
   } else start();
- };
- const seek = (value: number) => {
-  const audio = ref.current;
-  if (!audio || !Number.isFinite(value) || !Number.isFinite(duration) || duration <= 0) return;
-  const target = Math.max(0, Math.min(value, duration));
-  audio.currentTime = target; setTime(target);
- };
- const close = () => {
+ }, [currentTrack, start]);
+ const close = useCallback(() => {
   wantsPlayback.current = false; ++request.current;
   const audio = ref.current;
   if (audio) { audio.pause(); audio.removeAttribute('src'); audio.load(); }
   setQueue([]); setIndex(-1); setPlaying(false); setLoading(false); setTime(0); setDuration(0); setBuffered([]); setError('');
   history.current = []; setRemaining([]);
- };
- const setShuffle = (value: boolean) => {
+ }, []);
+ const setShuffle = useCallback((value: boolean) => {
   history.current = []; setRemaining(shuffleIndices(queue.length, index)); setShuffleState(value);
- };
- const moveQueueTrack = (from: number, to: number) => {
+ }, [queue.length, index]);
+ const moveQueueTrack = useCallback((from: number, to: number) => {
   if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to < 0 || from >= queue.length || to >= queue.length || from === to) return;
   const order = queue.map((_, i) => i);
   const [moved] = order.splice(from, 1);
@@ -153,11 +166,11 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   // Index remapping keeps even duplicate queue entries and the playing audio intact.
   setIndex(order.indexOf(index)); setQueue(tracks);
   history.current = []; setRemaining([]); setShuffleState(false);
- };
- const setVolume = (value: number) => { if (Number.isFinite(value)) setVolumeState(Math.max(0, Math.min(1, value))); };
- const setPlaybackRate = (value: number) => { if ([.5, .75, 1, 1.25, 1.5, 2].includes(value)) setPlaybackRateState(value); };
+ }, [queue, index]);
+ const setVolume = useCallback((value: number) => { if (Number.isFinite(value)) setVolumeState(Math.max(0, Math.min(1, value))); }, []);
+ const setPlaybackRate = useCallback((value: number) => { if ([.5, .75, 1, 1.25, 1.5, 2].includes(value)) setPlaybackRateState(value); }, []);
  const updateBuffer = (audio: HTMLAudioElement) => {
-  const ranges: Player['buffered'] = [];
+  const ranges: PlayerTimeline['buffered'] = [];
   if (Number.isFinite(audio.duration) && audio.duration > 0) {
    for (let i = 0; i < audio.buffered.length; i++) {
     const start = Math.max(0, audio.buffered.start(i));
@@ -175,9 +188,16 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
  // A loudness taper makes each slider step audible instead of crowding the loud end.
  useEffect(() => { if (ref.current) ref.current.volume = volume ** 2; }, [volume]);
  useEffect(() => { if (ref.current) ref.current.playbackRate = playbackRate; }, [playbackRate]);
- return <Context.Provider value={{ queue, currentTrack, nextTrack, currentIndex: index, isPlaying, isLoading, time, duration, buffered, error, playTrack,
-  addToQueue: track => { if (track.audioUrl) { setQueue(tracks => [...tracks, track]); setRemaining(pending => [...pending, queue.length]); } }, moveQueueTrack,
-  toggle, next: () => advance(), previous, seek, close, shuffle, setShuffle, repeat, setRepeat, volume, setVolume, playbackRate, setPlaybackRate }}>
+ const addToQueue = useCallback((track: MusicTrack) => {
+  if (track.audioUrl) { setQueue(tracks => [...tracks, track]); setRemaining(pending => [...pending, queue.length]); }
+ }, [queue.length]);
+ const next = useCallback(() => advance(), [advance]);
+ // Position changes must never invalidate song-list subscribers or action identities.
+ const controls = useMemo<Player>(() => ({ queue, currentTrack, nextTrack, currentIndex: index, isPlaying, isLoading, error, playTrack,
+  addToQueue, moveQueueTrack, toggle, next, previous, seek, close, shuffle, setShuffle, repeat, setRepeat, volume, setVolume, playbackRate, setPlaybackRate }),
+  [queue, currentTrack, nextTrack, index, isPlaying, isLoading, error, playTrack, addToQueue, moveQueueTrack, toggle, next, previous, seek, close, shuffle, setShuffle, repeat, volume, setVolume, playbackRate, setPlaybackRate]);
+ const timeline = useMemo(() => ({ time, duration, buffered }), [time, duration, buffered]);
+ return <Context.Provider value={controls}><TimelineContext.Provider value={timeline}>
   {children}
   <audio ref={ref} src={currentTrack?.audioUrl} preload="none"
    onPlay={() => { if (wantsPlayback.current) setPlaying(true); }}
@@ -198,7 +218,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     if (repeat) { if (ref.current) ref.current.currentTime = 0; setTime(0); start(); }
     else advance(true);
    }} />
- </Context.Provider>;
+ </TimelineContext.Provider></Context.Provider>;
 }
 function clock(value: number) { return Number.isFinite(value) ? `${Math.floor(value / 60)}:${String(Math.floor(value % 60)).padStart(2, '0')}` : '0:00'; }
 export function volumeLevel(volume: number): 0 | 1 | 2 | 3 {
@@ -238,8 +258,6 @@ export function GlobalMusicPlayer() {
  const minimise = () => { setExpanded(false); setQueueOpen(false); setVolumeOpen(false); };
  const pauseLabel = p.isPlaying || p.isLoading ? 'Pause' : 'Play';
  const playIcon = p.isLoading ? <EqualizerBars /> : p.isPlaying ? <Pause fill="currentColor" /> : <Play fill="currentColor" />;
- const progress = `${p.duration > 0 ? Math.min(Math.max(p.time / p.duration, 0), 1) * 100 : 0}%`;
- const status = <>{p.isLoading && <p role="status" className="text-xs text-highlight">{p.time > 0 ? 'Buffering…' : 'Loading…'}</p>}{p.error && <p role="alert" className="text-xs text-destructive">{p.error}</p>}</>;
  const artwork = track.cover ? <img key={track.cover} src={resolveArtwork(track.cover)} alt={`${track.title} cover`} className="now-playing-art" onError={event => { const fallback=artworkFallback(track.cover,event.currentTarget.getAttribute('src')??''); if(fallback) event.currentTarget.src=fallback; else event.currentTarget.hidden=true; }} /> : null;
  return <>
   {!expanded && <Button ref={expandRef} className="player-floating" aria-label="Expand music player" title={`Open player: ${track.title}`} onClick={() => setExpanded(true)}>
@@ -261,21 +279,9 @@ export function GlobalMusicPlayer() {
       <div className="now-playing-details">
        <DialogTitle asChild><h1><Link to="/song/$artistId/$songId" params={{ artistId: track.artistId, songId: track.id }} onClick={minimise}>{track.title}</Link></h1></DialogTitle>
        <DialogDescription asChild><p><Link to="/artist/$artistId" params={{ artistId: track.artistId }} onClick={minimise}>{track.artist}</Link></p></DialogDescription>
-       {status}
+       {p.isLoading && <PlayerLoadingStatus />}{p.error && <p role="alert" className="text-xs text-destructive">{p.error}</p>}
       </div>
-      <div className="now-playing-seek">
-       <div className="now-playing-timeline">
-        <div className="now-playing-bars" aria-hidden="true" style={{ clipPath: `inset(0 calc(100% - ${progress}) 0 0)` }}>
-         <EqualizerBars active={p.isPlaying && !p.isLoading} wide />
-        </div>
-        <div className="now-playing-timeline-rail" aria-hidden="true">
-         {p.duration > 0 && p.buffered.map(range => <span key={range.start} className="now-playing-buffer" style={{ left: `${range.start / p.duration * 100}%`, width: `${(range.end - range.start) / p.duration * 100}%` }} />)}
-         <span className="now-playing-progress" style={{ width: progress }} />
-        </div>
-        <input aria-label="Seek" type="range" min="0" max={p.duration} value={Math.min(p.time, p.duration) || 0} step=".1" disabled={!p.duration} onChange={event => p.seek(Number(event.target.value))} />
-       </div>
-       <div className="flex justify-between text-xs text-muted-foreground"><span>{clock(p.time)}</span><span>{clock(p.duration)}</span></div>
-      </div>
+      <PlayerSeek />
       <div className="now-playing-transport">
        <Button variant="ghost" size="icon" className={p.shuffle ? 'text-primary' : 'text-muted-foreground'} title="Shuffle" aria-label="Shuffle" aria-pressed={p.shuffle} onClick={() => p.setShuffle(!p.shuffle)}><Shuffle /></Button>
        <Button variant="ghost" size="icon" className="now-playing-skip" title="Previous song" aria-label="Previous song" onClick={p.previous}><SkipBack fill="currentColor" /></Button>
@@ -304,4 +310,29 @@ export function GlobalMusicPlayer() {
    </DialogPortal>
   </Dialog>
  </>;
+}
+
+function PlayerLoadingStatus() {
+ const { time } = useMusicPlayerTimeline();
+ return <p role="status" className="text-xs text-highlight">{time > 0 ? 'Buffering…' : 'Loading…'}</p>;
+}
+function PlayerSeek() {
+ const p = useMusicPlayer();
+ const { time, duration, buffered } = useMusicPlayerTimeline();
+ const progress = `${duration > 0 ? Math.min(Math.max(time / duration, 0), 1) * 100 : 0}%`;
+ return (
+      <div className="now-playing-seek">
+       <div className="now-playing-timeline">
+        <div className="now-playing-bars" aria-hidden="true" style={{ clipPath: `inset(0 calc(100% - ${progress}) 0 0)` }}>
+         <EqualizerBars active={p.isPlaying && !p.isLoading} wide />
+        </div>
+        <div className="now-playing-timeline-rail" aria-hidden="true">
+         {duration > 0 && buffered.map(range => <span key={range.start} className="now-playing-buffer" style={{ left: `${range.start / duration * 100}%`, width: `${(range.end - range.start) / duration * 100}%` }} />)}
+         <span className="now-playing-progress" style={{ width: progress }} />
+        </div>
+        <input aria-label="Seek" type="range" min="0" max={duration} value={Math.min(time, duration) || 0} step=".1" disabled={!duration} onChange={event => p.seek(Number(event.target.value))} />
+       </div>
+       <div className="flex justify-between text-xs text-muted-foreground"><span>{clock(time)}</span><span>{clock(duration)}</span></div>
+      </div>
+ );
 }

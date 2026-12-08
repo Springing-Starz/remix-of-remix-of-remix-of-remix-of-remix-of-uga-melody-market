@@ -43,5 +43,11 @@
 # Artwork download optimisation
 
 - [x] Replace the full runtime artwork lookup with deterministic saved-cover addresses and a bounded small cache, preserving the eight unsaved covers and provider fallback.
-- [ ] Verify all 30,191 addresses, prevent accidental runtime manifest imports, and run the relevant tests.
-- [ ] Check artwork on home, song and player views, including provider fallback, without changing the UI; confirm preview checks and save changes.
+- [x] Verify all 30,191 addresses, prevent accidental runtime manifest imports, and run the relevant tests.
+- [x] Check artwork on home, song and player views, including provider fallback, without changing the UI; confirm preview checks and save changes.
+
+# Playback performance
+
+- [x] Isolate time, duration and buffered updates from stable player controls; keep timeline subscriptions in seek/status displays.
+- [x] Run regression tests proving playback ticks do not rerender song lists and preserve player behaviour; all 134 tests pass.
+- [x] Verify artwork, fallback and playback controls in the running app and confirm checks pass; phone-sized preview has no page errors.
