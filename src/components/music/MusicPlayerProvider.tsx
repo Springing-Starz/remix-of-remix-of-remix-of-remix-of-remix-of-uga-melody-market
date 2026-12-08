@@ -246,7 +246,7 @@ export function GlobalMusicPlayer() {
   <Dialog open={expanded} onOpenChange={value => { if (!value) minimise(); else setExpanded(true); }}>
    <DialogPortal>
     <DialogBackdrop className="now-playing-backdrop" />
-    <DialogSurface className="now-playing-dialog" onCloseAutoFocus={event => { event.preventDefault(); expandRef.current?.focus(); }}>
+    <DialogSurface className={`now-playing-dialog ${p.isPlaying ? 'is-playing' : ''}`} onCloseAutoFocus={event => { event.preventDefault(); expandRef.current?.focus(); }}>
      <header className="now-playing-header">
       <Button variant="ghost" className="player-control now-playing-header-control" aria-label="Minimise player" title="Minimise player" onClick={minimise}><ChevronDown /><span>Minimise</span></Button>
       <span className="now-playing-eyebrow">NOW PLAYING</span>
@@ -263,6 +263,9 @@ export function GlobalMusicPlayer() {
       </div>
       <div className="now-playing-seek">
        <div className="now-playing-timeline">
+        <div className="now-playing-wave" aria-hidden="true">
+         <span className="now-playing-wave-track" />
+        </div>
         <div className="now-playing-timeline-rail" aria-hidden="true">
          {p.duration > 0 && p.buffered.map(range => <span key={range.start} className="now-playing-buffer" style={{ left: `${range.start / p.duration * 100}%`, width: `${(range.end - range.start) / p.duration * 100}%` }} />)}
          <span className="now-playing-progress" style={{ width: `${p.duration > 0 ? Math.min(p.time / p.duration, 1) * 100 : 0}%` }} />

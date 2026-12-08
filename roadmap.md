@@ -22,3 +22,8 @@
 - [x] Switch artwork resolution and tests to remote covers, retaining original-provider fallback.
 - [x] Verify remote covers on home/song pages and failure fallback in the preview, then remove the 30,191 local cover files (402,237,780 bytes).
 - [x] Run all 131 tests and confirm build checks pass; save the source changes.
+
+# Player appearance
+
+- [x] Add larger rounded artwork, gradient surfaces, a luminous wave timeline, and a circling electric border without changing content or playback logic.
+- [x] Check desktop and 360px mobile player appearance, seek/pause/minimise/close controls and reduced-motion behavior; all 57 player tests and build checks pass. Short screens scroll to retain all existing content.

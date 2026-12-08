@@ -33,3 +33,4 @@ use the editor.
 
 - Keep the music catalogue as bundled static JSON under `public/data/music-catalog/` and `src/data/`; the source app has no database or authentication, and its external media providers remain the source for audio, artwork, and downloads.
 - Keep cover binaries out of this repository; resolve `src/data/baked-artwork.json` paths through a commit-pinned jsDelivr GitHub base in `src/lib/music/artwork.ts` to reduce source size and preserve links when upstream files change. Keep original provider fallback for unmapped or unavailable covers.
+- Keep player ornamentation in CSS and aria-hidden decoration; retain the native seek input and shared audio state so visual updates cannot alter playback. Decorative animation respects reduced-motion preferences.
