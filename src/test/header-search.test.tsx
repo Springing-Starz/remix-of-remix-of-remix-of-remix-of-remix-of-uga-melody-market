@@ -45,7 +45,7 @@ describe('Top bar', () => {
     render(<AppShell><div /></AppShell>);
     const logo = document.querySelector('img.brand-logo');
     expect(logo).not.toBeNull();
-    expect(logo!.getAttribute('src')).toContain('binyanyanyanya-logo.png');
+    expect(logo!.getAttribute('src')).toContain('binyanyanyanya-logo.webp');
   });
 
   it('keeps the search box closed until its icon is clicked, then focuses typing', () => {
