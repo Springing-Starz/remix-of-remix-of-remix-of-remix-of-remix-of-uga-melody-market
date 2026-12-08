@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetTrigger, SheetContent, SheetTitle, SheetClose } from '@/components/ui/sheet';
 import { ThemeToggle, BackToTop } from './ShellControls';
 import { SearchForm } from './CatalogUI';
-import logoAsset from '@/assets/brand-logo.png.asset.json';
+import logoAsset from '@/assets/brand-logo.webp.asset.json';
 
 function BrandMark(){return <img className="brand-logo" src={logoAsset.url} alt="" width={36} height={36} />;}
 function BrandText(){return <span className="brand-text"><span className="brand-name">BINYANYANYANYA</span><span className="brand-tagline">Tuliku, Kwetuli</span></span>;}
