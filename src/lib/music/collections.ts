@@ -13,7 +13,7 @@ export interface ArtistCollection {
   tracks: MusicTrack[];
 }
 
-const files = import.meta.glob<ArtistCollection>("../../data/*.json", { eager: true, import: "default" });
+const files = import.meta.glob<ArtistCollection>(["../../data/*.json", "!../../data/baked-artwork.json"], { eager: true, import: "default" });
 
 /** Song collections keyed by catalogue id (e.g. "eddy-kenzo"), in catalogue order. */
 export const collections: ArtistCollection[] = catalogue

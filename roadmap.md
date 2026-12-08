@@ -39,3 +39,9 @@
 - [x] Replace timeline waves with rounded colourful bars matching the GIF.
 - [x] Share the bars and rhythm with the minimised player and music playback loading indicators.
 - [x] Verify real audio playback and seeking, pause, minimising, simulated buffering, reduced motion and close; confirm no scrolling at 360×575, 320×480, 740×360 and 1280×1800. Relevant player, song action and carousel tests pass.
+
+# Artwork download optimisation
+
+- [x] Replace the full runtime artwork lookup with deterministic saved-cover addresses and a bounded small cache, preserving the eight unsaved covers and provider fallback.
+- [ ] Verify all 30,191 addresses, prevent accidental runtime manifest imports, and run the relevant tests.
+- [ ] Check artwork on home, song and player views, including provider fallback, without changing the UI; confirm preview checks and save changes.

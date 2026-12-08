@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync, readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
 import manifest from '@/data/baked-artwork.json';
 import batch2 from '../../scripts/music-artwork-batch2-report.json';
 import { artworkFallback, resolveArtwork } from '@/lib/music/artwork';
@@ -44,6 +46,39 @@ describe('Baked artwork resolution', () => {
     expect(resolveArtwork(unbaked)).toBe(unbaked);
     expect(resolveArtwork('')).toBe('');
     expect(resolveArtwork('/no_cover.png')).toBe('/no_cover.png');
+  });
+  it('leaves all eight catalogue images without saved copies on their original providers', () => {
+    const sources = [
+      'https://cdn.howwe.ug/_arts_/_180_/howwe_1589750416.webp',
+      'https://cdn.howwe.ug/_arts_/_180_/howwe_1590624246.webp',
+      'https://cdn.howwe.ug/_arts_/_180_/howwe_1605775763.webp',
+      'https://cdn.howwe.ug/_arts_/_180_/howwe_1607410117.webp',
+      'https://cdn.howwe.ug/_arts_/_180_/howwe_1619481827.webp',
+      'https://cdn.howwe.ug/_arts_/_180_/howwe_king-idiman_1571898540.jpg',
+      'https://cdn.howwe.ug/_sng_cvrs_/_180_/no_cover_1573897929.png',
+      'https://cdn.howwe.ug/_sng_cvrs_/nva-uganda-1785940655.webp',
+    ];
+    for (const source of sources) {
+      expect(Object.hasOwn(manifest, source)).toBe(false);
+      expect(resolveArtwork(source)).toBe(source);
+      expect(artworkFallback(source, source)).toBeUndefined();
+    }
+  });
+  it('keeps the large lookup out of runtime imports and eager catalogue imports', () => {
+    const root = resolve('src');
+    function check(directory: string) {
+      for (const entry of readdirSync(directory, { withFileTypes: true })) {
+        if (entry.name === 'test') continue;
+        const path = resolve(directory, entry.name);
+        if (entry.isDirectory()) check(path);
+        else if (/\.[cm]?[jt]sx?$/.test(entry.name)) {
+          const code = readFileSync(path, 'utf8');
+          expect(code).not.toMatch(/(?:from\s*|import\s*\()\s*['"][^'"]*baked-artwork\.json['"]/);
+        }
+      }
+    }
+    check(root);
+    expect(readFileSync(resolve(root, 'lib/music/collections.ts'), 'utf8')).toContain('!../../data/baked-artwork.json');
   });
   it('retries the original only once if a baked asset cannot load', () => {
     expect(artworkFallback(radio, resolveArtwork(radio))).toBe(radio);
