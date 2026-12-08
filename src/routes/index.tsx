@@ -1,7 +1,8 @@
+import { EqualizerBars } from '@/components/music/EqualizerBars';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { useFeaturedCarousel } from '@/hooks/use-featured-carousel';
-import { ArrowRight, AudioLines, ChevronLeft, ChevronRight, LoaderCircle, Pause, Play } from 'lucide-react';
+import { ArrowRight, AudioLines, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { homeOptions } from '@/lib/music/home';
 import { musicHead } from '@/lib/music/catalog';
 import { ArtistCard, SongCard, SongArtwork, CatalogError, MissingMusic } from '@/components/music/CatalogUI';
@@ -41,7 +42,7 @@ function Discover() {
               <Link to="/song/$artistId/$songId" params={{ artistId: t.artistId, songId: t.id }} className="spotlight-title">{t.title}</Link>
               <Link to="/artist/$artistId" params={{ artistId: t.artistId }} className="block truncate text-sm text-muted-foreground">{t.artist}</Link>
             </div>
-            {(() => { const on = player.currentTrack?.id === t.id && player.currentTrack.artistId === t.artistId; const busy = on && (player.isPlaying || player.isLoading); return <Button className="rounded-full shrink-0 spotlight-play" size="icon" aria-label={`${busy ? 'Pause' : 'Play'} featured ${t.title}`} onClick={() => on ? player.toggle() : player.playTrack(t, data.featured)}>{on && player.isLoading ? <LoaderCircle className="motion-safe:animate-spin" /> : busy ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}</Button>; })()}
+            {(() => { const on = player.currentTrack?.id === t.id && player.currentTrack.artistId === t.artistId; const busy = on && (player.isPlaying || player.isLoading); return <Button className="rounded-full shrink-0 spotlight-play" size="icon" aria-label={`${busy ? 'Pause' : 'Play'} featured ${t.title}`} onClick={() => on ? player.toggle() : player.playTrack(t, data.featured)}>{on && player.isLoading ? <EqualizerBars /> : busy ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}</Button>; })()}
           </div>
         </article>)}
       </div></div>

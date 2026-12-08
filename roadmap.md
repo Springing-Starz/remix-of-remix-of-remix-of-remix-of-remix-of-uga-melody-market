@@ -33,3 +33,9 @@
 - [x] Match layered waves to the played portion and move next-song information into the header.
 - [x] Fit the full player without scrolling and verify phone, landscape and desktop controls.
 - [x] Replace the slow 2.8s wave drift with a rhythmic ~1.1s two-pulse beat; verified in the preview on phone, landscape and desktop.
+
+# Colourful player bars
+
+- [x] Replace timeline waves with rounded colourful bars matching the GIF.
+- [x] Share the bars and rhythm with the minimised player and music playback loading indicators.
+- [x] Verify real audio playback and seeking, pause, minimising, simulated buffering, reduced motion and close; confirm no scrolling at 360×575, 320×480, 740×360 and 1280×1800. Relevant player, song action and carousel tests pass.

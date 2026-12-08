@@ -1,6 +1,6 @@
 import { createContext, useContext, useRef, useState, useEffect, useCallback, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Play, Pause, SkipBack, SkipForward, VolumeX, ListMusic, X, Shuffle, Repeat, Repeat1, LoaderCircle, ChevronDown, Music2, Gauge } from 'lucide-react';
+import { Play, Pause, SkipBack, SkipForward, VolumeX, ListMusic, X, Shuffle, Repeat, Repeat1, ChevronDown, Music2, Gauge } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Content as DialogSurface, Overlay as DialogBackdrop } from '@radix-ui/react-dialog';
 import { Dialog, DialogPortal, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -8,6 +8,7 @@ import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover
 import { Select, SelectTrigger, SelectContent, SelectItem } from '@/components/ui/select';
 import type { MusicTrack } from '@/lib/music/types';
 import { DownloadButton } from './DownloadButton';
+import { EqualizerBars } from './EqualizerBars';
 import { QueueDialog } from './QueueDialog';
 import { artworkFallback, resolveArtwork } from '@/lib/music/artwork';
 export type { MusicTrack };
@@ -236,13 +237,13 @@ export function GlobalMusicPlayer() {
  if (!track) return null;
  const minimise = () => { setExpanded(false); setQueueOpen(false); setVolumeOpen(false); };
  const pauseLabel = p.isPlaying || p.isLoading ? 'Pause' : 'Play';
- const playIcon = p.isLoading ? <LoaderCircle className="motion-safe:animate-spin" /> : p.isPlaying ? <Pause fill="currentColor" /> : <Play fill="currentColor" />;
+ const playIcon = p.isLoading ? <EqualizerBars /> : p.isPlaying ? <Pause fill="currentColor" /> : <Play fill="currentColor" />;
  const progress = `${p.duration > 0 ? Math.min(Math.max(p.time / p.duration, 0), 1) * 100 : 0}%`;
  const status = <>{p.isLoading && <p role="status" className="text-xs text-highlight">{p.time > 0 ? 'Buffering…' : 'Loading…'}</p>}{p.error && <p role="alert" className="text-xs text-destructive">{p.error}</p>}</>;
  const artwork = track.cover ? <img key={track.cover} src={resolveArtwork(track.cover)} alt={`${track.title} cover`} className="now-playing-art" onError={event => { const fallback=artworkFallback(track.cover,event.currentTarget.getAttribute('src')??''); if(fallback) event.currentTarget.src=fallback; else event.currentTarget.hidden=true; }} /> : null;
  return <>
   {!expanded && <Button ref={expandRef} className="player-floating" aria-label="Expand music player" title={`Open player: ${track.title}`} onClick={() => setExpanded(true)}>
-   {p.isLoading ? <LoaderCircle className="motion-safe:animate-spin" /> : <span className={`eq-bars ${p.isPlaying ? 'is-playing' : ''}`} aria-hidden="true"><span /><span /><span /><span /></span>}
+   <EqualizerBars active={p.isPlaying || p.isLoading} />
   </Button>}
   <Dialog open={expanded} onOpenChange={value => { if (!value) minimise(); else setExpanded(true); }}>
    <DialogPortal>
@@ -264,8 +265,8 @@ export function GlobalMusicPlayer() {
       </div>
       <div className="now-playing-seek">
        <div className="now-playing-timeline">
-        <div className="now-playing-wave" aria-hidden="true">
-         <div className="now-playing-wave-played" style={{ width: progress }}><span className="now-playing-wave-track" /><span className="now-playing-wave-track" /><span className="now-playing-wave-track" /></div>
+        <div className="now-playing-bars" aria-hidden="true" style={{ clipPath: `inset(0 calc(100% - ${progress}) 0 0)` }}>
+         <EqualizerBars active={p.isPlaying && !p.isLoading} wide />
         </div>
         <div className="now-playing-timeline-rail" aria-hidden="true">
          {p.duration > 0 && p.buffered.map(range => <span key={range.start} className="now-playing-buffer" style={{ left: `${range.start / p.duration * 100}%`, width: `${(range.end - range.start) / p.duration * 100}%` }} />)}

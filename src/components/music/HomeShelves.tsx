@@ -1,3 +1,4 @@
+import { EqualizerBars } from './EqualizerBars';
 import { cloneElement, isValidElement, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
@@ -25,7 +26,7 @@ export function QuickPick({ track, queue }: { track: MusicTrack; queue: MusicTra
       <Link to="/song/$artistId/$songId" params={{ artistId: track.artistId, songId: track.id }} preload={false} className="home-quick-title">{track.title}</Link>
       <Link to="/artist/$artistId" params={{ artistId: track.artistId }} preload={false} className="home-quick-artist">{track.artist}</Link>
     </span>
-    <Button variant="ghost" size="icon" className="home-quick-play" aria-label={`${busy ? 'Pause' : 'Play'} ${track.title}`} onClick={() => active ? player.toggle() : player.playTrack(track, queue)}>{active && player.isLoading ? <LoaderCircle className="motion-safe:animate-spin" /> : active && player.isPlaying ? <Pause /> : <Play />}</Button>
+    <Button variant="ghost" size="icon" className="home-quick-play" aria-label={`${busy ? 'Pause' : 'Play'} ${track.title}`} onClick={() => active ? player.toggle() : player.playTrack(track, queue)}>{active && player.isLoading ? <EqualizerBars /> : active && player.isPlaying ? <Pause /> : <Play />}</Button>
     <DownloadButton track={track} iconOnly />
   </div>;
 }

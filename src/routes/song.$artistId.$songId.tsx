@@ -1,6 +1,7 @@
+import { EqualizerBars } from '@/components/music/EqualizerBars';
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { ChevronRight, ListPlus, LoaderCircle, Pause, Play } from 'lucide-react';
+import { ChevronRight, ListPlus, Pause, Play } from 'lucide-react';
 import { useState } from 'react';
 import { artistOptions, musicHead } from '@/lib/music/catalog';
 import { homeOptions } from '@/lib/music/home';
@@ -91,7 +92,7 @@ function SongPage() {
         <p className="profile-summary">Listen now, add this song to your queue, or share its dedicated page.</p>
         <div className="profile-actions">
           <Button onClick={() => active ? player.toggle() : player.playTrack(track, artist.tracks)} disabled={!track.audioUrl}>
-            {active && player.isLoading ? <LoaderCircle className="motion-safe:animate-spin" /> : active && player.isPlaying ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
+            {active && player.isLoading ? <EqualizerBars /> : active && player.isPlaying ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
             {active && player.isPlaying ? 'Pause song' : 'Play song'}
           </Button>
           <Button variant="outline" disabled={!track.audioUrl} aria-label={added ? 'Song added to queue' : 'Add song to queue'} onClick={() => { player.addToQueue(track); setAdded(true); }}>

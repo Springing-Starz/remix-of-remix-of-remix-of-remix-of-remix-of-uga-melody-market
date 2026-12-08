@@ -1,3 +1,4 @@
+import { EqualizerBars } from '@/components/music/EqualizerBars';
 import { useEffect, useRef, useState } from 'react';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
@@ -149,7 +150,7 @@ function useSongPlayback(song: SongResult) {
 }
 
 function PlayIcon({ loading, playing }: { loading: boolean; playing: boolean }) {
-  return loading ? <LoaderCircle className="motion-safe:animate-spin" /> : playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />;
+  return loading ? <EqualizerBars /> : playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />;
 }
 
 function SongResultRow({ song, onPlay }: { song: SongResult; onPlay: () => void }) {
